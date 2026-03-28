@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block body %}
+<body style="background: linear-gradient(to right, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('{% static 'core/img/background/bg_4.jpg' %}'); background-size: cover; background-attachment: fixed; height: 100vh; overflow: hidden;">
+
+<div class="container-fluid d-flex justify-content-center align-items-center" style="height: 100vh; padding-bottom: 170px;">
+
+    <div class="row w-100 justify-content-center">
+        <div class="col-md-4">
+            <div class="card shadow-lg p-5" style="background-color: rgba(255, 255, 255, 0.9); border-radius: 20px; transition: transform 0.3s ease-in-out;">
+                <h4 class="alert alert-info text-center" style="color: black; background-color: transparent; border-color: transparent; font-weight: bold; margin-bottom: 20px;">Registration Form</h4>
+
+                <form method="POST" action="{% url 'reg_user' %}" onsubmit="return validateForm()">
+                    {% csrf_token %}
+                    <div class="reg_form">
+                        
+                        <div class="form-group mb-4">
+                            <label class="col-form-label" style="color: black; font-weight: bold;">Username</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control form-control-lg" name="username" placeholder="Enter Username" required="" style="border-radius: 30px; border-color: #007bff; height: 45px; padding: 10px;">
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label class="col-form-label" style="color: black; font-weight: bold;">Email</label>
+                            <div class="input-group">
+                                <input type="email" class="form-control form-control-lg" name="email" placeholder="Enter Email" required="" style="border-radius: 30px; border-color: #007bff; height: 45px; padding: 10px;">
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label class="col-form-label" style="color: black; font-weight: bold;">Re-enter Email</label>
+                            <div class="input-group">
+                                <input type="email" class="form-control form-control-lg" name="email_confirm" placeholder="Re-enter Email" required="" style="border-radius: 30px; border-color: #007bff; height: 45px; padding: 10px;">
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label class="col-form-label" style="color: black; font-weight: bold;">Password</label>
+                            <div class="input-group">
+                                <input type="password" class="form-control form-control-lg" name="password" id="password" placeholder="Enter Password" required="" style="border-radius: 30px; border-color: #007bff; height: 45px; padding: 10px;">
+                                <div class="input-group-append">
+                                    <button type="button" class="btn btn-outline-secondary" onclick="togglePasswordVisibility('password')" style="border-radius: 30px; background-color: #007bff; color: white; margin-left: 10px;">Show</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label class="col-form-label" style="color: black; font-weight: bold;">Re-enter Password</label>
+                            <div class="input-group">
+                                <input type="password" class="form-control form-control-lg" name="password_confirm" id="password_confirm" placeholder="Re-enter Password" required="" style="border-radius: 30px; border-color: #007bff; height: 45px; padding: 10px;">
+                                <div class="input-group-append">
+                                    <button type="button" class="btn btn-outline-secondary" onclick="togglePasswordVisibility('password_confirm')" style="border-radius: 30px; background-color: #007bff; color: white; margin-left: 10px;">Show</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block btn-lg" style="padding: 12px 30px; border-radius: 30px; background-color: #007bff; border-color: #007bff; transition: background-color 0.3s ease-in-out;">
+                            Register
+                        </button>
+
+                        <div class="form-group mt-4">
+                            {% if messages %}
+                            <div class="messages">
+                                {% for message in messages %}
+                                <div class="alert alert-danger" style="text-align: center; border-radius: 30px; padding: 10px; color: red; font-weight: bold;">
+                                    {{ message }}
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function togglePasswordVisibility(fieldId) {
+        var passwordField = document.getElementById(fieldId);
+
+        if (passwordField.type === "password") {
+            passwordField.type = "text";
+        } else {
+            passwordField.type = "password";
+        }
+    }
+
+    function validateForm() {
+        var email = document.getElementsByName('email')[0].value;
+        var emailConfirm = document.getElementsByName('email_confirm')[0].value;
+        var password = document.getElementsByName('password')[0].value;
+        var passwordConfirm = document.getElementsByName('password_confirm')[0].value;
+
+        if (email !== emailConfirm) {
+            alert("The email addresses do not match.");
+            return false;
+        }
+
+        if (password !== passwordConfirm) {
+            alert("The passwords do not match.");
+            return false;
+        }
+
+        if (password.length < 8) {
+            alert("Password must be at least 8 characters long.");
+            return false;
+        }
+
+        var specialCharPattern = /[^a-zA-Z0-9]/;
+        if (!specialCharPattern.test(password)) {
+            alert("Password must contain at least one special character (e.g., @, #, !, etc.).");
+            return false;
+        }
+
+        return true; 
+    }
+</script>
+
+{% endblock %}

@@ -1,0 +1,167 @@
+{% extends 'doctor/base.html' %}
+{% block body %}
+<div id="content-wrapper" class="bg-light py-4">
+  <div class="container-fluid">
+    <!-- Breadcrumbs-->
+    <ol class="breadcrumb bg-white shadow-sm rounded">
+      <li class="breadcrumb-item">
+        <a href="#" class="text-primary">Drug Recommendation Panel</a>
+      </li>
+    </ol>
+
+    <!-- Icon Cards-->
+    <div class="row">
+      <div class="col-lg-10 offset-lg-1">
+        <h4 class="text-center alert alert-info shadow-sm">
+          List of Diagnosed Diseases
+        </h4>
+
+        <div class="table-responsive">
+          <table class="table table-hover table-bordered shadow-sm">
+            <thead class="table-primary">
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Patient Name</th>
+                <th scope="col">Disease</th>
+                <th scope="col">Diagnosis by Doctor</th>
+                <th scope="col">Symptoms</th>
+                <th scope="col">Medicine</th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
+            <tbody id="tbody">
+              <input type="hidden" value="{{ user.id }}" id="user_id" />
+
+              {% for d in disease %}
+              <tr>
+                <td>{{ d.id }}</td>
+                <td>{{ d.patient.profile.full_name }}</td>
+                <td>{{ d.disease }}</td>
+                <td>
+                  {% if d.disease_by_doctor %}
+                  <span class="badge bg-success">{{ d.disease_by_doctor }}</span>
+                  {% else %}
+                  <span class="text-muted">No diagnosis available</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <ul class="list-unstyled">
+                    <li>{{ d.s1 }}</li>
+                    <li>{{ d.s2 }}</li>
+                    <li>{{ d.s3 }}</li>
+                    <li>{{ d.s4 }}</li>
+                    <li>{{ d.s5 }}</li>
+                  </ul>
+                </td>
+                <td>
+                  {% if not d.medicine %}
+                  <span class="text-warning">Yet to be recommended</span>
+                  {% else %}
+                  <span class="text-success">{{ d.medicine }}</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <button
+                    class="btn btn-sm btn-primary btn_recommend"
+                    data-sid="{{ d.id }}"
+                  >
+                    Recommend
+                  </button>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div id="ment_result" class="col-sm-10 offset-sm-1 mt-3"></div>
+
+        <!--- Modal Symptoms -->
+        <div class="modal fade" id="patient_Modal" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content shadow">
+              <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Candidate Information</h5>
+                <button
+                  type="button"
+                  class="btn-close"
+                  data-bs-dismiss="modal"
+                  aria-label="Close"
+                ></button>
+              </div>
+              <div class="modal-body">
+                <form id="contactForm" name="contact" role="form">
+                  <input type="hidden" id="bfid" />
+                  <div class="mb-3">
+                    <label for="bffname" class="form-label">First Name</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="bffname"
+                      placeholder="Enter first name"
+                    />
+                  </div>
+                  <div class="mb-3">
+                    <label for="bflname" class="form-label">Last Name</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="bflname"
+                      placeholder="Enter last name"
+                    />
+                  </div>
+                  <div class="mb-3">
+                    <label for="bfemail" class="form-label">Email</label>
+                    <input
+                      type="email"
+                      class="form-control"
+                      id="bfemail"
+                      placeholder="Enter email address"
+                    />
+                  </div>
+                  <div class="modal-footer">
+                    <button
+                      type="button"
+                      class="btn btn-secondary"
+                      data-bs-dismiss="modal"
+                    >
+                      Close
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-success save-student"
+                      id="bfsave"
+                    >
+                      Save
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Include custom styling -->
+<style>
+  .breadcrumb a {
+    text-decoration: none;
+    font-weight: bold;
+  }
+
+  .table th, .table td {
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .btn_recommend {
+    width: 100%;
+    font-weight: bold;
+  }
+</style>
+
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends 'doctor/base.html' %}
+
+{% load static %}
+
+{% block body %}
+<div class="container-fluid">
+    <br>
+    <h2>Patient Profile: {{ patient.profile.full_name }}</h2>
+
+    <!-- Profile Picture -->
+    <div class="row mb-4">
+        <div class="col-md-4 text-center">
+            {% if patient.profile.avatar %}
+                <img src="{{ patient.profile.avatar.url }}" alt="Profile Picture" class="img-fluid rounded" 
+                     style="width: 250px; height: 300px; object-fit: cover; border: 2px solid #007bff; margin-top: 50px;">
+            {% else %}
+                <img src="{% static 'core/img/team/nopfp.png' %}" alt="Default Profile Picture" class="img-fluid rounded" 
+                     style="width: 250px; height: 300px; object-fit: cover; border: 2px solid #007bff; margin-top: 50px;">
+            {% endif %}
+            <p class="mt-2 text-muted" style="font-size: 0.9rem;">Patient Profile Picture</p>
+        </div>
+        <div class="col-md-8">
+            <!-- Patient's Basic Information -->
+            <table class="table table-bordered">
+                <tr>
+                    <th>Patient ID</th>
+                    <td>{{ patient.id }}</td>
+                </tr>
+                <tr>
+                    <th>Name</th>
+                    <td>{{ patient.profile.full_name }}</td>
+                </tr>
+                <tr>
+                    <th>Contact Information</th>
+                    <td>{{ patient.profile.contact_info }}</td>
+                </tr>
+                <tr>
+                    <th>Date of Birth</th>
+                    <td>{{ patient.profile.birth_date }}</td>
+                </tr>
+                <tr>
+                    <th>Age</th>
+                    <td>{{ patient.profile.age }}</td>
+                </tr>
+                <tr>
+                    <th>Gender</th>
+                    <td>{{ patient.profile.gender }}</td>
+                </tr>
+                <tr>
+                    <th>Allergies</th>
+                    <td>{{ patient.profile.allergies }}</td>
+                </tr>
+                <tr>
+                    <th>Current Medications</th>
+                    <td>{{ patient.profile.medications }}</td>
+                </tr>
+                <tr>
+                    <th>Medical History</th>
+                    <td>{{ patient.profile.medical_history }}</td>
+                </tr>
+                <tr>
+                    <th>Family Medical History</th>
+                    <td>{{ patient.profile.family_history }}</td>
+                </tr>
+                <tr>
+                    <th>Lifestyle (e.g., smoking, alcohol, exercise)</th>
+                    <td>{{ patient.profile.lifestyle }}</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <!-- Symptoms Table -->
+    <h3>Symptoms</h3>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Disease</th>
+                <th>Diagnosis by Doctor</th>
+                <th>Symptom 1</th>
+                <th>Symptom 2</th>
+                <th>Symptom 3</th>
+                <th>Symptom 4</th>
+                <th>Symptom 5</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in disease %}
+            <tr>
+                <td>{{ d.disease }}</td>
+                <td>
+                    {% if d.disease_by_doctor %}
+                        {{ d.disease_by_doctor }} 
+                    {% else %}
+                        <span>No diagnosis available</span>
+                    {% endif %}
+                </td>
+                <td>{{ d.s1 }}</td>
+                <td>{{ d.s2 }}</td>
+                <td>{{ d.s3 }}</td>
+                <td>{{ d.s4 }}</td>
+                <td>{{ d.s5 }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Form for updating disease diagnosis by doctor -->
+    <h4>Update Disease Diagnosis by Doctor</h4>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="disease">Disease:</label>
+            <select name="disease" id="disease" class="form-control" required>
+                <option value="" disabled selected>Select Disease</option>
+                {% for d in disease %}
+                    <option value="{{ d.id }}" {% if d.id == selected_disease_id %}selected{% endif %}>{{ d.disease }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="disease_by_doctor">Disease Diagnosis by Doctor:</label>
+            <input type="text" id="disease_by_doctor" name="disease_by_doctor" class="form-control" placeholder="Enter your diagnosis here..."
+                   value="{% if selected_disease %}{{ selected_disease.disease_by_doctor }}{% endif %}" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Update Diagnosis</button>
+    </form>
+    <br>
+
+    <!-- Diseases or Medical History -->
+    <div class="accordion" id="diseaseAccordion">
+        {% for d in disease %}
+            <div class="card">
+                <div class="card-header" id="heading{{ forloop.counter }}">
+                    <h5 class="mb-0">
+                        <button class="btn btn-link" type="button" data-toggle="collapse" data-target="#collapse{{ forloop.counter }}" aria-expanded="true" aria-controls="collapse{{ forloop.counter }}" style="font-weight: bold;">
+                            {{ d.disease }} 
+                        </button>
+                    </h5>
+                </div>
+    
+                <div id="collapse{{ forloop.counter }}" class="collapse {% if forloop.first %}show{% endif %}" aria-labelledby="heading{{ forloop.counter }}" data-parent="#diseaseAccordion">
+                    <div class="card-body">
+                        <strong>Diagnosis Date:</strong>
+                        {% if d.created_on %}
+                            {{ d.created_on|date:"F j, Y, g:i A" }}
+                        {% else %}
+                            Diagnosis date not available
+                        {% endif %}
+                        <br>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    <br>
+    <br>
+
+    <!-- Bootstrap JS (required for collapsible and interactive elements) -->
+    <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"></script>
+</div>
+{% endblock %}
+
+
